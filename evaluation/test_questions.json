@@ -1,0 +1,128 @@
+[
+  {
+    "id": "q1",
+    "question": "What is M20 concrete?",
+    "question_ta": "M20 கான்கிரீட் என்றால் என்ன?",
+    "category": "Construction Materials",
+    "expected_source": "IS 456 : 2000",
+    "criteria": [
+      "Mentions characteristic compressive strength of 20 N/mm² or MPa at 28 days",
+      "Refers to standard cube test (150 mm) or IS 456 classification",
+      "Mentions nominal mix proportion assumption (e.g. 1:1.5:3) or note on mix design"
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "OPC vs PPC cement: Which is suitable for coastal Chennai?",
+    "question_ta": "கடலோர சென்னைக்கு OPC அல்லது PPC சிமெண்ட் எது சிறந்தது?",
+    "category": "Construction Materials",
+    "expected_source": "IS 456 / IS 1489",
+    "criteria": [
+      "Distinguishes Ordinary Portland Cement (OPC) and Portland Pozzolana Cement (PPC)",
+      "Recommends PPC or slag cement for marine/coastal exposure due to resistance against chloride attack and sulphate ingress",
+      "Mentions lower heat of hydration and reduced micro-cracking in hot-humid coastal weather"
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Estimate bricks for a 10 m × 3 m wall",
+    "question_ta": "10 மீ × 3 மீ சுவருக்கு எத்தனை செங்கற்கள் தேவைப்படும்?",
+    "category": "Estimation",
+    "expected_source": "Standard Estimation Practice / IS 1200",
+    "criteria": [
+      "Shows volume calculation (Wall volume = L × H × Thickness)",
+      "States assumption for wall thickness (e.g. 0.23m for 9-inch wall)",
+      "Shows brick size with mortar joint (e.g. 200mm × 100mm × 100mm nominal)",
+      "Includes percentage allowance for site breakage and wastage (typically 5%)"
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Precautions for concrete work during monsoon",
+    "question_ta": "மழைக்காலத்தில் கான்கிரீட் போடுவதற்கான முன்னெச்சரிக்கைகள் என்ன?",
+    "category": "Building Methods",
+    "expected_source": "IS 456 / CPWD",
+    "criteria": [
+      "Protect fresh concrete from rain washouts using waterproof tarpaulins/polythene sheets",
+      "Control water-cement ratio; account for moisture in aggregates",
+      "Ensure proper drainage around foundation trenches to prevent subgrade softening and water stagnation"
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Common construction concerns in coastal Chennai",
+    "question_ta": "கடலோர சென்னையில் பொதுவான கட்டுமான சவால்கள் என்ன?",
+    "category": "Building Methods",
+    "expected_source": "Tamil Nadu Construction Practice / IS 456",
+    "criteria": [
+      "Saline coastal atmosphere causing accelerated reinforcement corrosion (rebar rusting)",
+      "High groundwater table with salinity requiring sulphate resistant or pozzolana cement",
+      "Increased minimum concrete cover required for severe/extreme exposure (IS 456 Table 16)",
+      "High humidity and heat affecting slump loss and requiring continuous curing"
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Purpose of curing concrete",
+    "question_ta": "கான்கிரீட் பதப்படுத்துதலின் (கியூரிங்) நோக்கம் என்ன?",
+    "category": "Quality Control",
+    "expected_source": "IS 456 : 2000",
+    "criteria": [
+      "Maintains moisture to allow complete hydration of cement",
+      "Prevents plastic shrinkage cracking caused by rapid moisture loss in warm weather",
+      "Achieves target characteristic compressive strength and durability (minimum 7-14 days)"
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Information required before a house construction estimate",
+    "question_ta": "வீடு கட்டும் மதிப்பீடு தொடங்குவதற்கு முன் என்னென்ன தகவல்கள் தேவை?",
+    "category": "Estimation",
+    "expected_source": "CPWD / Estimation Manuals",
+    "criteria": [
+      "Sanctioned architectural floor plan and structural drawings",
+      "Soil investigation report / bearing capacity for foundation design",
+      "Site topography, ground level, and boundary measurements",
+      "Current market rates or applicable Schedule of Rates (SOR) for materials and labour in the locality"
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Which authority to consult for building approval in Chennai?",
+    "question_ta": "சென்னையில் கட்டிட அனுமதிக்கு எந்த அதிகார அமைப்பை அணுக வேண்டும்?",
+    "category": "TN Government Documents",
+    "expected_source": "CMDA / GCC Building Rules",
+    "criteria": [
+      "Chennai Metropolitan Development Authority (CMDA) for planning permission in Chennai Metropolitan Area",
+      "Greater Chennai Corporation (GCC) for local building permit / license execution",
+      "TN Combined Development and Building Rules, 2019 reference",
+      "Directorate of Town and Country Planning (DTCP) for non-CMA Tamil Nadu regions"
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Nominal mix vs design mix concrete",
+    "question_ta": "நாமினல் மிக்ஸ் மற்றும் டிசைன் மிக்ஸ் கான்கிரீட் வேறுபாடு என்ன?",
+    "category": "Construction Materials",
+    "expected_source": "IS 456 : 2000",
+    "criteria": [
+      "Nominal mix uses arbitrary fixed volumetric proportions (e.g. 1:1.5:3 for M20) without testing actual site aggregate characteristics",
+      "Design mix is engineered based on laboratory testing of cement grade, aggregate grading, specific gravity, and target mean strength",
+      "IS 456 mandates design mix for higher grades (M25 and above) and critical structural elements",
+      "States nominal mix is not a certified structural design mix"
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Quality checks before concrete pouring",
+    "question_ta": "கான்கிரீட் போடுவதற்கு முன் மேற்கொள்ள வேண்டிய தர ஆய்வுகள் என்ன?",
+    "category": "Quality Control",
+    "expected_source": "IS 456 / CPWD Specifications",
+    "criteria": [
+      "Check shuttering alignment, tightness, propping, and form release agent application",
+      "Inspect rebar spacing, diameter, lap length, and cover blocks",
+      "Ensure formwork is cleaned of binding wire, dust, and debris",
+      "Verify vibrator availability, cube moulds ready, and cement batch freshness"
+    ]
+  }
+]
