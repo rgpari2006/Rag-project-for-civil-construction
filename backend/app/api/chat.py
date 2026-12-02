@@ -32,6 +32,24 @@ def _get_recent_history(db: Session, convo_id: str, limit: int = 6) -> List[dict
     return [{"role": m.role, "content": m.content} for m in reversed(msgs)]
 
 
+def _build_assistant_message(
+    assistant_msg_id: str, convo_id: str, rag_response: ChatResponse
+) -> Message:
+    """Create the assistant Message, serialising JSON columns via model helpers."""
+    msg = Message(
+        id=assistant_msg_id,
+        conversation_id=convo_id,
+        role="assistant",
+        content=rag_response.answer,
+        language=rag_response.language,
+        latency_ms=rag_response.latency_ms,
+    )
+    msg.set_sources([s.model_dump() for s in rag_response.sources])
+    if rag_response.retrieval_trace:
+        msg.set_retrieval_scores(rag_response.retrieval_trace.model_dump())
+    return msg
+
+
 @router.post("/ask", response_model=ChatResponse)
 @limiter.limit(settings.RATE_LIMIT_CHAT)
 async def ask_question(request: Request, body: ChatRequest, db: Session = Depends(get_db)):
@@ -70,18 +88,12 @@ async def ask_question(request: Request, body: ChatRequest, db: Session = Depend
         history=history,
     )
 
-    asst_msg = Message(
-        id=assistant_msg_id,
-        conversation_id=convo_id,
-        role="assistant",
-        content=rag_response.answer,
-        language=rag_response.language,
-        sources=[s.model_dump() for s in rag_response.sources],
-        retrieval_scores=rag_response.retrieval_trace.model_dump() if rag_response.retrieval_trace else None,
-        latency_ms=rag_response.latency_ms,
-    )
+    asst_msg = _build_assistant_message(assistant_msg_id, convo_id, rag_response)
     db.add(asst_msg)
-    convo.message_count = db.query(Message).filter(Message.conversation_id == convo_id).count()
+    db.flush()
+    convo.message_count = (
+        db.query(Message).filter(Message.conversation_id == convo_id).count()
+    )
     db.commit()
 
     return rag_response
@@ -128,10 +140,36 @@ async def ask_question_stream(request: Request, body: ChatRequest, db: Session =
                 history=history,
             )
 
-            # Stream words/tokens preserving newlines
+            # Persist BEFORE streaming, so a client disconnect mid-stream
+            # cannot cancel the generator and skip the save.
+            stream_db = SessionLocal()
+            try:
+                asst_msg = _build_assistant_message(
+                    assistant_msg_id, convo_id, rag_response
+                )
+                stream_db.add(asst_msg)
+                stream_db.flush()
+                c_obj = (
+                    stream_db.query(Conversation)
+                    .filter(Conversation.id == convo_id)
+                    .first()
+                )
+                if c_obj:
+                    c_obj.message_count = (
+                        stream_db.query(Message)
+                        .filter(Message.conversation_id == convo_id)
+                        .count()
+                    )
+                stream_db.commit()
+            finally:
+                stream_db.close()
+
+            # Stream words/tokens
             tokens = rag_response.answer.split(" ")
             for i, word in enumerate(tokens):
-                chunk_data = json.dumps({"type": "token", "content": word + (" " if i < len(tokens) - 1 else "")})
+                chunk_data = json.dumps(
+                    {"type": "token", "content": word + (" " if i < len(tokens) - 1 else "")}
+                )
                 yield f"data: {chunk_data}\n\n"
                 await asyncio.sleep(0.01)
 
@@ -145,30 +183,12 @@ async def ask_question_stream(request: Request, body: ChatRequest, db: Session =
                 "is_from_knowledge_base": rag_response.is_from_knowledge_base,
                 "insufficient_evidence": rag_response.insufficient_evidence,
                 "latency_ms": rag_response.latency_ms,
-                "retrieval_trace": rag_response.retrieval_trace.model_dump() if rag_response.retrieval_trace else None,
+                "retrieval_trace": (
+                    rag_response.retrieval_trace.model_dump()
+                    if rag_response.retrieval_trace else None
+                ),
             })
             yield f"data: {final_data}\n\n"
-
-            # Persist assistant message with a clean dedicated session
-            stream_db = SessionLocal()
-            try:
-                asst_msg = Message(
-                    id=assistant_msg_id,
-                    conversation_id=convo_id,
-                    role="assistant",
-                    content=rag_response.answer,
-                    language=rag_response.language,
-                    sources=[s.model_dump() for s in rag_response.sources],
-                    retrieval_scores=rag_response.retrieval_trace.model_dump() if rag_response.retrieval_trace else None,
-                    latency_ms=rag_response.latency_ms,
-                )
-                stream_db.add(asst_msg)
-                c_obj = stream_db.query(Conversation).filter(Conversation.id == convo_id).first()
-                if c_obj:
-                    c_obj.message_count = stream_db.query(Message).filter(Message.conversation_id == convo_id).count()
-                stream_db.commit()
-            finally:
-                stream_db.close()
 
         except Exception as e:
             err_data = json.dumps({"type": "error", "detail": str(e)})
@@ -190,7 +210,17 @@ async def get_messages(conversation_id: str, db: Session = Depends(get_db)):
     convo = db.query(Conversation).filter(Conversation.id == conversation_id).first()
     if not convo:
         raise HTTPException(404, "Conversation not found")
-    return [MessageResponse.model_validate(m) for m in convo.messages]
+    return [
+        MessageResponse(
+            id=m.id,
+            role=m.role,
+            content=m.content,
+            sources=m.get_sources(),
+            language=m.language or "en",
+            created_at=m.created_at,
+        )
+        for m in convo.messages
+    ]
 
 
 @router.delete("/conversations/{conversation_id}")
